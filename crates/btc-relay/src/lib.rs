@@ -10,7 +10,7 @@
 use frame_support::{decl_module, decl_storage, decl_event, decl_error, dispatch::DispatchResult, ensure};
 use {system::ensure_signed, timestamp};
 use sp_core::{U256, H256, H160};
-use bitcoin::{RawBlockHeader, BlockHeader, BlockChain};
+use bitcoin::{RawBlockHeader, BlockHeader, BlockChain, parse_block_header};
 
 /// ## Configuration and Constants
 /// The pallet's configuration trait.
@@ -68,9 +68,9 @@ decl_module! {
 
         fn initialize(
             origin,
-            // block_header_bytes: RawBlockHeader,
+            block_header_bytes: Vec<u8>,
             block_height: U256) 
-            // -> Result<U256, Error<T>> {
+            -> DispatchResult
         {
             let sender = ensure_signed(origin)?;
             
@@ -79,50 +79,92 @@ decl_module! {
             ensure!(bestblock.is_zero(), Error::<T>::AlreadyInitialized);
 
             // Parse the block header bytes to extract the required info
-            let merkle_root: H256 = H256::zero();
-            let timestamp = 240;
-            let n_bits_to_target: u32 = 0;
-            let target: U256 = U256::max_value();
-            let hash_current_block: H256 = H256::zero();
-  
-            // Store the new BlockChain in Chains
-            let chain_id: U256 = U256::zero(); 
+            let mut block_header = parse_block_header(block_header_bytes, block_height);
+
+            // get a new chain id
+            let chain_id: U256 = Self::increment_chain_counter(); 
+            // set the chain id as a reference in the block_header
+            block_header.chain_ref = Some(chain_id);
+
+            // Store a new BlockHeader struct in BlockHeaders
+            Self::store_main_header(block_header);
+
+            // construct the BlockChain struct
+            // TODO: change this to a mapping
             let mut chain: Vec<H256> = Vec::new();
             chain.push(hash_current_block);
-            let mut blockchain: Vec<BlockChain<U256, H256>> = Vec::new();
-            blockchain.push(BlockChain {
+            let blockchain = BlockChain {
                 chain_id: chain_id,
                 chain: chain,
                 max_height: block_height,
                 no_data: false,
                 invalid: false,
-            });
-  
-            <Chains>::put(blockchain);
-            
+            };
             // Insert a pointer to BlockChain in ChainsIndex
+            <ChainsIndex>::insert(chain_id, &blockchain); 
+           
+            // Store the new BlockChain in Chains
+            let mut vec_blockchain: Vec<BlockChain<U256, H256>> = Vec::new();
+            vec_blockchain.push(blockchain);
   
-            // Store a new BlockHeader struct in BlockHeaders
-            let block_header = BlockHeader {
-                block_height: block_height,
-                merkle_root: merkle_root,
-                target: target,
-                timestamp: timestamp,
-                chain_ref: chain_id,
-                no_data: false,
-                invalid: false,
-                version: None,
-                nonce: None,
-                hash_prev_block: None
-            }; 
+            <Chains>::put(vec_blockchain);
+
             // Set BestBlock and BestBlockHeight to the submitted block
             <BestBlockHeight>::mutate(|n| *n = block_height);
             // Emit a Initialized Event
-            Self::deposit_event(RawEvent::Initialized(block_height, hash_current_block)) 
-            // Ok(Self::bestblockheight())
+            Self::deposit_event(RawEvent::Initialized(block_height, hash_current_block));
+            
+            Ok(())
         }
+    
+        fn store_block_header(origin, block_header_bytes: Vec<u8>)
+        -> DispatchResult {
+            let _ = ensure_signed(origin)?;
+            // TODO: Check if BTC _Parachain is in shutdown state.
 
+            // TODO: call verify_block_header
+            
+            // TODO: call the parse block header function
+            // Parse the block header bytes to extract the required info
+            let merkle_root: H256 = H256::zero();
+            let timestamp: T::Moment = <timestamp::Module<T>>::get();
+            let target: U256 = U256::max_value();
+            let hash_current_block: H256 = H256::zero();
+            let hash_prev_block: H256 = H256::zero();
+            
+            // get the previous block header by the hash
+            let prev_block_header = Self::blockheader(hash_prev_block); 
+            
+            // get the block chain of the previous header
+            let blockchain = Self::chainindex(prev_block_header.chain_ref);
+            
+            // check if the prev block is the highest block in the chain
+            // extend the chain or store a new fork
+            match prev_block_header.block_height {
+                blockchain.max_height => store_main_header(), 
+                _ => store_fork_header(),
+            }
+            
+            
+
+
+            Ok(())
+        }
 	}
+}
+
+/// Utility functions
+impl<T: Trait> Module<T> {
+    fn increment_chain_counter() -> U256 {
+        let new_counter = <ChainCounter>::get() + 1;
+        <ChainCounter>::put(new_counter);
+
+        return new_counter;
+    }
+    fn store_main_header(block_hash: H256, block_header: BlockHeader) {
+        <BlockHeaders<T>>::insert(block_hash, block_header);
+    }
+    fn store_fork_header()
 }
 
 decl_event! {
@@ -170,6 +212,7 @@ decl_error! {
         NotOpReturn,
     }
 }
+
 
 /// tests for this pallet
 #[cfg(test)]
