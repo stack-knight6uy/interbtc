@@ -53,45 +53,23 @@ pub use primitives::{
 };
 
 // XCM imports
-#[cfg(feature = "cumulus-polkadot")]
-use {
-    cumulus_primitives_core::ParaId,
-    frame_support::{match_type, traits::All},
-    orml_xcm_support::{IsNativeConcrete, MultiCurrencyAdapter, MultiNativeAsset},
-    pallet_xcm::XcmPassthrough,
-    polkadot_parachain::primitives::Sibling,
-    sp_runtime::traits::Convert,
-    xcm::v0::{BodyId, Junction::*, MultiAsset, MultiLocation, MultiLocation::*, NetworkId, Xcm},
-    xcm_builder::{
-        AccountId32Aliases, AllowTopLevelPaidExecutionFrom, AllowUnpaidExecutionFrom, EnsureXcmOrigin,
-        FixedWeightBounds, LocationInverter, NativeAsset, ParentAsSuperuser, ParentIsDefault, RelayChainAsNative,
-        SiblingParachainAsNative, SiblingParachainConvertsVia, SignedAccountId32AsNative, SignedToAccountId32,
-        SovereignSignedViaLocation, TakeWeightCredit, UsingComponents,
-    },
-    xcm_executor::{Config, XcmExecutor},
+use cumulus_primitives_core::ParaId;
+use frame_support::{match_type, traits::All};
+use orml_xcm_support::{IsNativeConcrete, MultiCurrencyAdapter, MultiNativeAsset};
+use pallet_xcm::XcmPassthrough;
+use polkadot_parachain::primitives::Sibling;
+use sp_runtime::traits::Convert;
+use xcm::v0::{BodyId, Junction::*, MultiAsset, MultiLocation, MultiLocation::*, NetworkId, Xcm};
+use xcm_builder::{
+    AccountId32Aliases, AllowTopLevelPaidExecutionFrom, AllowUnpaidExecutionFrom, EnsureXcmOrigin, FixedWeightBounds,
+    LocationInverter, NativeAsset, ParentAsSuperuser, ParentIsDefault, RelayChainAsNative, SiblingParachainAsNative,
+    SiblingParachainConvertsVia, SignedAccountId32AsNative, SignedToAccountId32, SovereignSignedViaLocation,
+    TakeWeightCredit, UsingComponents,
 };
+use xcm_executor::{Config, XcmExecutor};
 
-// Aura & GRANDPA imports
-#[cfg(feature = "aura-grandpa")]
-use {
-    pallet_grandpa::fg_primitives,
-    pallet_grandpa::{AuthorityId as GrandpaId, AuthorityList as GrandpaAuthorityList},
-    sp_core::crypto::KeyTypeId,
-    sp_runtime::traits::NumberFor,
-};
-
-#[cfg(any(feature = "aura-grandpa", feature = "cumulus-polkadot"))]
 pub use sp_consensus_aura::sr25519::AuthorityId as AuraId;
 
-#[cfg(feature = "aura-grandpa")]
-impl_opaque_keys! {
-    pub struct SessionKeys {
-        pub aura: Aura,
-        pub grandpa: Grandpa,
-    }
-}
-
-#[cfg(feature = "cumulus-polkadot")]
 impl_opaque_keys! {
     pub struct SessionKeys {}
 }
@@ -208,29 +186,13 @@ impl frame_system::Config for Runtime {
     type BlockWeights = RuntimeBlockWeights;
     type BlockLength = RuntimeBlockLength;
     type SS58Prefix = SS58Prefix;
-    #[cfg(feature = "aura-grandpa")]
-    type OnSetCode = ();
-    #[cfg(feature = "cumulus-polkadot")]
     type OnSetCode = cumulus_pallet_parachain_system::ParachainSetCode<Self>;
 }
 
 impl pallet_randomness_collective_flip::Config for Runtime {}
 
-#[cfg(any(feature = "aura-grandpa", feature = "cumulus-polkadot"))]
 impl pallet_aura::Config for Runtime {
     type AuthorityId = AuraId;
-}
-
-#[cfg(feature = "aura-grandpa")]
-impl pallet_grandpa::Config for Runtime {
-    type Event = Event;
-    type Call = Call;
-    type KeyOwnerProofSystem = ();
-    type KeyOwnerProof = <Self::KeyOwnerProofSystem as KeyOwnerProofSystem<(KeyTypeId, GrandpaId)>>::Proof;
-    type KeyOwnerIdentification =
-        <Self::KeyOwnerProofSystem as KeyOwnerProofSystem<(KeyTypeId, GrandpaId)>>::IdentificationTuple;
-    type HandleEquivocation = ();
-    type WeightInfo = ();
 }
 
 parameter_types! {
@@ -267,13 +229,11 @@ impl pallet_utility::Config for Runtime {
     type WeightInfo = ();
 }
 
-#[cfg(feature = "cumulus-polkadot")]
 parameter_types! {
     pub const ReservedXcmpWeight: Weight = MAXIMUM_BLOCK_WEIGHT / 4;
     pub const ReservedDmpWeight: Weight = MAXIMUM_BLOCK_WEIGHT / 4;
 }
 
-#[cfg(feature = "cumulus-polkadot")]
 impl cumulus_pallet_parachain_system::Config for Runtime {
     type Event = Event;
     type OnValidationData = ();
@@ -285,13 +245,10 @@ impl cumulus_pallet_parachain_system::Config for Runtime {
     type ReservedXcmpWeight = ReservedXcmpWeight;
 }
 
-#[cfg(feature = "cumulus-polkadot")]
 impl parachain_info::Config for Runtime {}
 
-#[cfg(feature = "cumulus-polkadot")]
 impl cumulus_pallet_aura_ext::Config for Runtime {}
 
-#[cfg(feature = "cumulus-polkadot")]
 parameter_types! {
     pub const RocLocation: MultiLocation = X1(Parent);
     pub const RococoNetwork: NetworkId = NetworkId::Polkadot;
@@ -300,7 +257,6 @@ parameter_types! {
 }
 
 /// Means for transacting assets on this chain.
-#[cfg(feature = "cumulus-polkadot")]
 type LocationToAccountId = (
     // The parent (Relay-chain) origin converts to the default `AccountId`.
     ParentIsDefault<AccountId>,
@@ -313,7 +269,6 @@ type LocationToAccountId = (
 /// This is the type we use to convert an (incoming) XCM origin into a local `Origin` instance,
 /// ready for dispatching a transaction with Xcm's `Transact`. There is an `OriginKind` which can
 /// biases the kind of local `Origin` it will become.
-#[cfg(feature = "cumulus-polkadot")]
 pub type XcmOriginToTransactDispatchOrigin = (
     // Sovereign account converter; this attempts to derive an `AccountId` from the origin location
     // using `LocationToAccountId` and then turn that into the usual `Signed` origin. Useful for
@@ -335,7 +290,6 @@ pub type XcmOriginToTransactDispatchOrigin = (
     XcmPassthrough<Origin>,
 );
 
-#[cfg(feature = "cumulus-polkadot")]
 parameter_types! {
     // One XCM operation is 1_000_000 weight - almost certainly a conservative estimate.
     pub UnitWeightCost: Weight = 1_000_000;
@@ -343,14 +297,12 @@ parameter_types! {
     pub const WeightPrice: (MultiLocation, u128) = (X1(Parent), ROC);
 }
 
-#[cfg(feature = "cumulus-polkadot")]
 match_type! {
     pub type ParentOrParentsUnitPlurality: impl Contains<MultiLocation> = {
         X1(Parent) | X2(Parent, Plurality { id: BodyId::Unit, .. })
     };
 }
 
-#[cfg(feature = "cumulus-polkadot")]
 pub type Barrier = (
     TakeWeightCredit,
     AllowTopLevelPaidExecutionFrom<All<MultiLocation>>,
@@ -358,10 +310,8 @@ pub type Barrier = (
     // ^^^ Parent & its unit plurality gets free execution
 );
 
-#[cfg(feature = "cumulus-polkadot")]
 pub struct XcmConfig;
 
-#[cfg(feature = "cumulus-polkadot")]
 impl Config for XcmConfig {
     type Call = Call;
     type XcmSender = XcmRouter;
@@ -384,12 +334,10 @@ impl Config for XcmConfig {
 }
 
 /// No local origins on this chain are allowed to dispatch XCM sends/executions.
-#[cfg(feature = "cumulus-polkadot")]
 pub type LocalOriginToLocation = (SignedToAccountId32<Origin, AccountId, RococoNetwork>,);
 
 /// The means for routing XCM messages which are not for local execution into the right message
 /// queues.
-#[cfg(feature = "cumulus-polkadot")]
 pub type XcmRouter = (
     // Two routers - use UMP to communicate with the relay chain:
     cumulus_primitives_utility::ParentAsUmp<ParachainSystem>,
@@ -397,7 +345,6 @@ pub type XcmRouter = (
     XcmpQueue,
 );
 
-#[cfg(feature = "cumulus-polkadot")]
 impl pallet_xcm::Config for Runtime {
     type Event = Event;
     type SendXcmOrigin = EnsureXcmOrigin<Origin, LocalOriginToLocation>;
@@ -410,27 +357,23 @@ impl pallet_xcm::Config for Runtime {
     type Weigher = FixedWeightBounds<UnitWeightCost, Call>;
 }
 
-#[cfg(feature = "cumulus-polkadot")]
 impl cumulus_pallet_xcm::Config for Runtime {
     type Event = Event;
     type XcmExecutor = XcmExecutor<XcmConfig>;
 }
 
-#[cfg(feature = "cumulus-polkadot")]
 impl cumulus_pallet_xcmp_queue::Config for Runtime {
     type Event = Event;
     type XcmExecutor = XcmExecutor<XcmConfig>;
     type ChannelInfo = ParachainSystem;
 }
 
-#[cfg(feature = "cumulus-polkadot")]
 impl cumulus_pallet_dmp_queue::Config for Runtime {
     type Event = Event;
     type XcmExecutor = XcmExecutor<XcmConfig>;
     type ExecuteOverweightOrigin = frame_system::EnsureRoot<AccountId>;
 }
 
-#[cfg(feature = "cumulus-polkadot")]
 pub type LocalAssetTransactor = MultiCurrencyAdapter<
     Tokens,
     UnknownTokens,
@@ -441,10 +384,8 @@ pub type LocalAssetTransactor = MultiCurrencyAdapter<
     CurrencyIdConvert,
 >;
 
-#[cfg(feature = "cumulus-polkadot")]
 pub use currency_id_convert::CurrencyIdConvert;
 
-#[cfg(feature = "cumulus-polkadot")]
 mod currency_id_convert {
     use super::*;
     use codec::{Decode, Encode};
@@ -499,15 +440,12 @@ mod currency_id_convert {
     }
 }
 
-#[cfg(feature = "cumulus-polkadot")]
 parameter_types! {
     pub SelfLocation: MultiLocation = X2(Parent, Parachain(ParachainInfo::get().into()));
 }
 
-#[cfg(feature = "cumulus-polkadot")]
 pub struct AccountIdToMultiLocation;
 
-#[cfg(feature = "cumulus-polkadot")]
 impl Convert<AccountId, MultiLocation> for AccountIdToMultiLocation {
     fn convert(account: AccountId) -> MultiLocation {
         X1(AccountId32 {
@@ -517,7 +455,6 @@ impl Convert<AccountId, MultiLocation> for AccountIdToMultiLocation {
     }
 }
 
-#[cfg(feature = "cumulus-polkadot")]
 impl orml_xtokens::Config for Runtime {
     type Event = Event;
     type Balance = Balance;
@@ -529,7 +466,6 @@ impl orml_xtokens::Config for Runtime {
     type Weigher = FixedWeightBounds<UnitWeightCost, Call>;
 }
 
-#[cfg(feature = "cumulus-polkadot")]
 impl orml_unknown_tokens::Config for Runtime {
     type Event = Event;
 }
@@ -686,72 +622,56 @@ impl nomination::Config for Runtime {
     type VaultRewards = reward::RewardsCurrencyAdapter<Runtime, (), GetWrappedCurrencyId>;
 }
 
-macro_rules! construct_interbtc_runtime {
-	($( $modules:tt )*) => {
-		#[allow(clippy::large_enum_variant)]
-		construct_runtime! {
-			pub enum Runtime where
-                Block = Block,
-                NodeBlock = primitives::Block,
-                UncheckedExtrinsic = UncheckedExtrinsic
-            {
-                System: frame_system::{Pallet, Call, Storage, Config, Event<T>},
-                Timestamp: pallet_timestamp::{Pallet, Call, Storage, Inherent},
-                Sudo: pallet_sudo::{Pallet, Call, Storage, Config<T>, Event<T>},
-                Utility: pallet_utility::{Pallet, Call, Event},
-                RandomnessCollectiveFlip: pallet_randomness_collective_flip::{Pallet, Call, Storage},
-                TransactionPayment: pallet_transaction_payment::{Pallet, Storage},
+construct_runtime! {
+    pub enum Runtime where
+        Block = Block,
+        NodeBlock = primitives::Block,
+        UncheckedExtrinsic = UncheckedExtrinsic
+    {
+        System: frame_system::{Pallet, Call, Storage, Config, Event<T>},
+        Timestamp: pallet_timestamp::{Pallet, Call, Storage, Inherent},
+        Sudo: pallet_sudo::{Pallet, Call, Storage, Config<T>, Event<T>},
+        Utility: pallet_utility::{Pallet, Call, Event},
+        RandomnessCollectiveFlip: pallet_randomness_collective_flip::{Pallet, Call, Storage},
+        TransactionPayment: pallet_transaction_payment::{Pallet, Storage},
 
-                // Tokens & Balances
-                Tokens: orml_tokens::{Pallet, Call, Storage, Config<T>, Event<T>},
+        // Tokens & Balances
+        Tokens: orml_tokens::{Pallet, Call, Storage, Config<T>, Event<T>},
 
-                Rewards: reward::{Pallet, Call, Storage, Event<T>},
+        Rewards: reward::{Pallet, Call, Storage, Event<T>},
 
-                // Bitcoin SPV
-                BTCRelay: btc_relay::{Pallet, Call, Config<T>, Storage, Event<T>},
+        // Bitcoin SPV
+        BTCRelay: btc_relay::{Pallet, Call, Config<T>, Storage, Event<T>},
 
-                // Operational
-                Security: security::{Pallet, Call, Storage, Event<T>},
-                Relay: relay::{Pallet, Call, Storage, Event<T>},
-                VaultRegistry: vault_registry::{Pallet, Call, Config<T>, Storage, Event<T>, ValidateUnsigned},
-                ExchangeRateOracle: exchange_rate_oracle::{Pallet, Call, Config<T>, Storage, Event<T>},
-                Issue: issue::{Pallet, Call, Config<T>, Storage, Event<T>},
-                Redeem: redeem::{Pallet, Call, Config<T>, Storage, Event<T>},
-                Replace: replace::{Pallet, Call, Config<T>, Storage, Event<T>},
-                Fee: fee::{Pallet, Call, Config<T>, Storage},
-                Sla: sla::{Pallet, Call, Config<T>, Storage, Event<T>},
-                Refund: refund::{Pallet, Call, Config<T>, Storage, Event<T>},
-                Nomination: nomination::{Pallet, Call, Config, Storage, Event<T>},
-                Staking: staking::{Pallet, Storage, Event<T>},
+        // Operational
+        Security: security::{Pallet, Call, Storage, Event<T>},
+        Relay: relay::{Pallet, Call, Storage, Event<T>},
+        VaultRegistry: vault_registry::{Pallet, Call, Config<T>, Storage, Event<T>, ValidateUnsigned},
+        ExchangeRateOracle: exchange_rate_oracle::{Pallet, Call, Config<T>, Storage, Event<T>},
+        Issue: issue::{Pallet, Call, Config<T>, Storage, Event<T>},
+        Redeem: redeem::{Pallet, Call, Config<T>, Storage, Event<T>},
+        Replace: replace::{Pallet, Call, Config<T>, Storage, Event<T>},
+        Fee: fee::{Pallet, Call, Config<T>, Storage},
+        Sla: sla::{Pallet, Call, Config<T>, Storage, Event<T>},
+        Refund: refund::{Pallet, Call, Config<T>, Storage, Event<T>},
+        Nomination: nomination::{Pallet, Call, Config, Storage, Event<T>},
+        Staking: staking::{Pallet, Storage, Event<T>},
 
-				$($modules)*
-			}
-		}
-	}
-}
+        ParachainSystem: cumulus_pallet_parachain_system::{Pallet, Call, Storage, Inherent, Event<T>, ValidateUnsigned},
+        ParachainInfo: parachain_info::{Pallet, Storage, Config},
 
-#[cfg(feature = "cumulus-polkadot")]
-construct_interbtc_runtime! {
-    ParachainSystem: cumulus_pallet_parachain_system::{Pallet, Call, Storage, Inherent, Event<T>, ValidateUnsigned},
-    ParachainInfo: parachain_info::{Pallet, Storage, Config},
+        Aura: pallet_aura::{Pallet, Config<T>},
+        AuraExt: cumulus_pallet_aura_ext::{Pallet, Config},
 
-    Aura: pallet_aura::{Pallet, Config<T>},
-    AuraExt: cumulus_pallet_aura_ext::{Pallet, Config},
+        // XCM helpers.
+        XcmpQueue: cumulus_pallet_xcmp_queue::{Pallet, Call, Storage, Event<T>},
+        PolkadotXcm: pallet_xcm::{Pallet, Call, Event<T>, Origin},
+        CumulusXcm: cumulus_pallet_xcm::{Pallet, Call, Event<T>, Origin},
+        DmpQueue: cumulus_pallet_dmp_queue::{Pallet, Call, Storage, Event<T>},
 
-    // XCM helpers.
-    XcmpQueue: cumulus_pallet_xcmp_queue::{Pallet, Call, Storage, Event<T>},
-    PolkadotXcm: pallet_xcm::{Pallet, Call, Event<T>, Origin},
-    CumulusXcm: cumulus_pallet_xcm::{Pallet, Call, Event<T>, Origin},
-    DmpQueue: cumulus_pallet_dmp_queue::{Pallet, Call, Storage, Event<T>},
-
-    XTokens: orml_xtokens::{Pallet, Storage, Call, Event<T>},
-    UnknownTokens: orml_unknown_tokens::{Pallet, Storage, Event},
-}
-
-#[cfg(feature = "aura-grandpa")]
-construct_interbtc_runtime! {
-    Aura: pallet_aura::{Pallet, Config<T>},
-    Grandpa: pallet_grandpa::{Pallet, Call, Storage, Config, Event},
+        XTokens: orml_xtokens::{Pallet, Storage, Call, Event<T>},
+        UnknownTokens: orml_unknown_tokens::{Pallet, Storage, Event},
+    }
 }
 
 /// The address format for describing accounts.
@@ -852,34 +772,6 @@ impl_runtime_apis! {
         }
     }
 
-    #[cfg(feature = "aura-grandpa")]
-    impl fg_primitives::GrandpaApi<Block> for Runtime {
-        fn grandpa_authorities() -> GrandpaAuthorityList {
-            Grandpa::grandpa_authorities()
-        }
-
-        fn submit_report_equivocation_unsigned_extrinsic(
-            _equivocation_proof: fg_primitives::EquivocationProof<
-                <Block as BlockT>::Hash,
-                NumberFor<Block>,
-            >,
-            _key_owner_proof: fg_primitives::OpaqueKeyOwnershipProof,
-        ) -> Option<()> {
-            None
-        }
-
-        fn generate_key_ownership_proof(
-            _set_id: fg_primitives::SetId,
-            _authority_id: GrandpaId,
-        ) -> Option<fg_primitives::OpaqueKeyOwnershipProof> {
-            // NOTE: this is the only implementation possible since we've
-            // defined our key owner proof type as a bottom type (i.e. a type
-            // with no values).
-            None
-        }
-    }
-
-    #[cfg(any(feature = "aura-grandpa", feature = "cumulus-polkadot"))]
     impl sp_consensus_aura::AuraApi<Block, AuraId> for Runtime {
         fn slot_duration() -> sp_consensus_aura::SlotDuration {
             sp_consensus_aura::SlotDuration::from_millis(Aura::slot_duration())
@@ -890,7 +782,6 @@ impl_runtime_apis! {
         }
     }
 
-    #[cfg(feature = "cumulus-polkadot")]
     impl cumulus_primitives_core::CollectCollationInfo<Block> for Runtime {
         fn collect_collation_info() -> cumulus_primitives_core::CollationInfo {
             ParachainSystem::collect_collation_info()
@@ -1116,10 +1007,8 @@ impl_runtime_apis! {
     }
 }
 
-#[cfg(feature = "cumulus-polkadot")]
 struct CheckInherents;
 
-#[cfg(feature = "cumulus-polkadot")]
 impl cumulus_pallet_parachain_system::CheckInherents<Block> for CheckInherents {
     fn check_inherents(
         block: &Block,
@@ -1140,7 +1029,6 @@ impl cumulus_pallet_parachain_system::CheckInherents<Block> for CheckInherents {
     }
 }
 
-#[cfg(feature = "cumulus-polkadot")]
 cumulus_pallet_parachain_system::register_validate_block! {
     Runtime = Runtime,
     BlockExecutor = cumulus_pallet_aura_ext::BlockExecutor::<Runtime, Executive>,
