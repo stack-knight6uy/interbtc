@@ -1,7 +1,7 @@
 [package]
 authors = ["Interlay Ltd"]
 edition = "2018"
-name = 'btc-parachain-runtime'
+name = 'interbtc-runtime-parachain'
 version = "0.8.0"
 
 [package.metadata.docs.rs]
@@ -44,26 +44,25 @@ frame-system-rpc-runtime-api = { git = "https://github.com/paritytech/substrate"
 pallet-transaction-payment-rpc-runtime-api = { git = "https://github.com/paritytech/substrate", branch = "polkadot-v0.9.7", default-features = false }
 
 # Aura & GRANDPA dependencies
-pallet-grandpa = { git = "https://github.com/paritytech/substrate", branch = "polkadot-v0.9.7", default-features = false, optional = true }
-pallet-aura = { git = "https://github.com/paritytech/substrate", branch = "polkadot-v0.9.7", default-features = false, optional = true }
-sp-consensus-aura = { git = "https://github.com/paritytech/substrate", branch = "polkadot-v0.9.7", default-features = false, optional = true }
+pallet-aura = { git = "https://github.com/paritytech/substrate", branch = "polkadot-v0.9.7", default-features = false }
+sp-consensus-aura = { git = "https://github.com/paritytech/substrate", branch = "polkadot-v0.9.7", default-features = false }
 
 # Cumulus dependencies
-cumulus-pallet-aura-ext = { git = "https://github.com/paritytech/cumulus", branch = "polkadot-v0.9.7", default-features = false, optional = true }
-cumulus-pallet-parachain-system = { git = "https://github.com/paritytech/cumulus", branch = "polkadot-v0.9.7", default-features = false, optional = true }
-cumulus-primitives-core = { git = "https://github.com/paritytech/cumulus", branch = "polkadot-v0.9.7", default-features = false, optional = true }
-cumulus-primitives-timestamp = { git = "https://github.com/paritytech/cumulus", branch = "polkadot-v0.9.7", default-features = false, optional = true }
-cumulus-primitives-utility = { git = "https://github.com/paritytech/cumulus", branch = "polkadot-v0.9.7", default-features = false, optional = true }
-cumulus-pallet-dmp-queue = { git = "https://github.com/paritytech/cumulus", branch = "polkadot-v0.9.7", default-features = false, optional = true }
-cumulus-pallet-xcmp-queue = { git = "https://github.com/paritytech/cumulus", branch = "polkadot-v0.9.7", default-features = false, optional = true }
-cumulus-pallet-xcm = { git = "https://github.com/paritytech/cumulus", branch = "polkadot-v0.9.7", default-features = false, optional = true }
+cumulus-pallet-aura-ext = { git = "https://github.com/paritytech/cumulus", branch = "polkadot-v0.9.7", default-features = false }
+cumulus-pallet-parachain-system = { git = "https://github.com/paritytech/cumulus", branch = "polkadot-v0.9.7", default-features = false }
+cumulus-primitives-core = { git = "https://github.com/paritytech/cumulus", branch = "polkadot-v0.9.7", default-features = false }
+cumulus-primitives-timestamp = { git = "https://github.com/paritytech/cumulus", branch = "polkadot-v0.9.7", default-features = false }
+cumulus-primitives-utility = { git = "https://github.com/paritytech/cumulus", branch = "polkadot-v0.9.7", default-features = false }
+cumulus-pallet-dmp-queue = { git = "https://github.com/paritytech/cumulus", branch = "polkadot-v0.9.7", default-features = false }
+cumulus-pallet-xcmp-queue = { git = "https://github.com/paritytech/cumulus", branch = "polkadot-v0.9.7", default-features = false }
+cumulus-pallet-xcm = { git = "https://github.com/paritytech/cumulus", branch = "polkadot-v0.9.7", default-features = false }
 
 # Polkadot dependencies
-polkadot-parachain = { git = "https://github.com/paritytech/polkadot", branch = "release-v0.9.7", default-features = false, optional = true }
-xcm = { git = "https://github.com/paritytech/polkadot", branch = "release-v0.9.7", default-features = false, optional = true }
-xcm-builder = { git = "https://github.com/paritytech/polkadot", branch = "release-v0.9.7", default-features = false, optional = true }
-xcm-executor = { git = "https://github.com/paritytech/polkadot", branch = "release-v0.9.7", default-features = false, optional = true }
-pallet-xcm = { git = "https://github.com/paritytech/polkadot", branch = "release-v0.9.7", default-features = false, optional = true }
+polkadot-parachain = { git = "https://github.com/paritytech/polkadot", branch = "release-v0.9.7", default-features = false }
+xcm = { git = "https://github.com/paritytech/polkadot", branch = "release-v0.9.7", default-features = false }
+xcm-builder = { git = "https://github.com/paritytech/polkadot", branch = "release-v0.9.7", default-features = false }
+xcm-executor = { git = "https://github.com/paritytech/polkadot", branch = "release-v0.9.7", default-features = false }
+pallet-xcm = { git = "https://github.com/paritytech/polkadot", branch = "release-v0.9.7", default-features = false }
 
 # Parachain dependencies
 btc-relay = { path = "../../crates/btc-relay", default-features = false }
@@ -82,9 +81,9 @@ nomination = { path = "../../crates/nomination", default-features = false }
 reward = { path = "../../crates/reward", default-features = false }
 staking = { path = "../../crates/staking", default-features = false }
 
-primitives = { package = "btc-parachain-primitives", path = "../../primitives", default-features = false }
+primitives = { package = "interbtc-primitives", path = "../../primitives", default-features = false }
 
-parachain-info = { path = "../../crates/parachain-info", default-features = false, optional = true }
+parachain-info = { path = "../../crates/parachain-info", default-features = false }
 
 module-btc-relay-rpc-runtime-api = { path = "../../crates/btc-relay/rpc/runtime-api", default-features = false }
 module-exchange-rate-oracle-rpc-runtime-api = { path = "../../crates/exchange-rate-oracle/rpc/runtime-api", default-features = false }
@@ -99,9 +98,9 @@ module-refund-rpc-runtime-api = { path = "../../crates/refund/rpc/runtime-api", 
 orml-tokens = { git = "https://github.com/open-web3-stack/open-runtime-module-library", rev = "443ee91", default-features = false }
 orml-traits = { git = "https://github.com/open-web3-stack/open-runtime-module-library", rev = "443ee91", default-features = false }
 
-orml-xtokens = { git = "https://github.com/open-web3-stack/open-runtime-module-library", rev = "443ee91", default-features = false, optional = true }
-orml-xcm-support = { git = "https://github.com/open-web3-stack/open-runtime-module-library", rev = "443ee91", default-features = false, optional = true }
-orml-unknown-tokens = { git = "https://github.com/open-web3-stack/open-runtime-module-library", rev = "443ee91", default-features = false, optional = true }
+orml-xtokens = { git = "https://github.com/open-web3-stack/open-runtime-module-library", rev = "443ee91", default-features = false }
+orml-xcm-support = { git = "https://github.com/open-web3-stack/open-runtime-module-library", rev = "443ee91", default-features = false }
+orml-unknown-tokens = { git = "https://github.com/open-web3-stack/open-runtime-module-library", rev = "443ee91", default-features = false }
 
 [dev-dependencies]
 hex = '0.4.2'
@@ -152,8 +151,6 @@ std = [
 
   "frame-system-rpc-runtime-api/std",
   "pallet-transaction-payment-rpc-runtime-api/std",
-
-  "pallet-grandpa/std",
 
   "pallet-aura/std",
   "sp-consensus-aura/std",
@@ -227,35 +224,5 @@ runtime-benchmarks = [
   "relay/runtime-benchmarks",
   "vault-registry/runtime-benchmarks",
   "fee/runtime-benchmarks",
-]
-cumulus-polkadot = [
-  "pallet-aura",
-  "sp-consensus-aura",
-
-	"cumulus-pallet-aura-ext",
-	"cumulus-pallet-dmp-queue",
-	"cumulus-pallet-parachain-system",
-	"cumulus-pallet-xcmp-queue",
-	"cumulus-pallet-xcm",
-	"cumulus-primitives-core",
-	"cumulus-primitives-timestamp",
-	"cumulus-primitives-utility",
-
-  "polkadot-parachain",
-	"xcm",
-	"xcm-builder",
-	"xcm-executor",
-  "pallet-xcm",
-
-  "parachain-info",
-
-  "orml-xtokens",
-  "orml-xcm-support",
-  "orml-unknown-tokens",
-]
-aura-grandpa = [
-  "pallet-grandpa",
-  "pallet-aura",
-  "sp-consensus-aura",
 ]
 disable-runtime-api = []
