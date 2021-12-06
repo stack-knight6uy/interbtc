@@ -8,7 +8,6 @@ version = "1.2.0"
 [dependencies]
 serde = { version = "1.0.130", default-features = false, features = ["derive"], optional = true }
 codec = { package = "parity-scale-codec", version = "2.2.0", default-features = false, features = ["derive", "max-encoded-len"] }
-impl-trait-for-tuples = "0.2.1"
 scale-info = { version = "1.0.0", default-features = false, features = ["derive"] }
 
 # Parachain dependencies
