@@ -1,4 +1,4 @@
-use crate::{self as supply, Config};
+use crate::{self as supply, Config, OnInflation};
 use frame_support::{
     parameter_types,
     traits::{Everything, GenesisBuild},
@@ -93,13 +93,20 @@ parameter_types! {
     pub const InflationPeriod: BlockNumber = YEARS;
 }
 
+pub struct MockOnInflation;
+
+impl OnInflation<AccountId> for MockOnInflation {
+    type Currency = Balances;
+    fn on_inflation(_: &AccountId, _: Balance) {}
+}
+
 impl Config for Test {
     type SupplyPalletId = SupplyPalletId;
     type Event = TestEvent;
     type UnsignedFixedPoint = UnsignedFixedPoint;
     type Currency = Balances;
     type InflationPeriod = InflationPeriod;
-    type OnInflation = ();
+    type OnInflation = MockOnInflation;
 }
 
 pub type TestEvent = Event;
