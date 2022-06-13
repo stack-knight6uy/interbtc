@@ -99,6 +99,7 @@ supply = { path = "../../../crates/supply", default-features = false }
 
 kintsugi-runtime-parachain = { path = "../kintsugi", default-features = false }
 testnet-kintsugi-runtime-parachain = { path = "../testnet-kintsugi", default-features = false }
+testnet-interlay-runtime-parachain = { path = "../testnet-interlay", default-features = false }
 
 primitives = { package = "interbtc-primitives", path = "../../../primitives", default-features = false }
 
@@ -195,6 +196,7 @@ std = [
 
   "kintsugi-runtime-parachain/std",
   "testnet-kintsugi-runtime-parachain/std",
+  "testnet-interlay-runtime-parachain/std",
   
   "btc-relay/std",
   "btc-relay/std",
