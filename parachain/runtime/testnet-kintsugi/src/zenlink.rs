@@ -17,7 +17,7 @@ pub use zenlink_stable_amm::traits::{StablePoolLpCurrencyIdGenerate, ValidateCur
 
 parameter_types! {
     pub const ZenlinkPalletId: PalletId = PalletId(*b"/zenlink");
-    pub const StableAmmPalletId: PalletId = PalletId(*b"bf/stamm");
+    pub const StableAmmPalletId: PalletId = PalletId(*b"stbl/amm");
     pub const StringLimit: u32 = 50;
 
     // XCM
