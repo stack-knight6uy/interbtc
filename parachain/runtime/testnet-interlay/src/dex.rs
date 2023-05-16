@@ -8,7 +8,7 @@ pub use dex_stable::traits::{StablePoolLpCurrencyIdGenerate, ValidateCurrency};
 
 parameter_types! {
     pub const DexGeneralPalletId: PalletId = PalletId(*b"dex/genr");
-    pub const DexStablePalletId: PalletId = PalletId(*b"dex/stab");
+    pub const DexStablePalletId: PalletId = PalletId(*b"dex/stbl");
     pub const CurrencyLimit: u32 = 10;
     pub const StringLimit: u32 = 50;
     pub const MaxBootstrapRewards: u32 = 1000;
